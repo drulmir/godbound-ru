@@ -85,6 +85,11 @@ export class GodboundActor extends Actor {
         return this.type === 'pc' || this.type === 'hero';
     }
 
+    /** Актёры с запасом КЗ и плоским КБ: НИП и Богоход ведут себя в бою одинаково. */
+    get isNpcLike() {
+        return this.type === 'npc' || this.type === 'godwalker';
+    }
+
     /**
      * system.json's primaryTokenAttribute/secondaryTokenAttribute are only a
      * suggested default for the Token Config UI - they don't actually get
@@ -112,7 +117,7 @@ export class GodboundActor extends Actor {
         // Only pc/npc populate computed.hp.bar / computed.armor.bar. Pointing any
         // other type's token at those (empty) paths just shows a blank bar, so
         // restrict the bar assignment to the types that actually fill them.
-        if (this.isPcLike || this.type === 'npc') {
+        if (this.isPcLike || this.isNpcLike) {
             this.updateSource({
                 prototypeToken: {
                     bar1: {attribute: "computed.hp.bar"},
@@ -251,7 +256,7 @@ export class GodboundActor extends Actor {
                 current = Math.min(Math.max(current, 0), max);
                 return this.update({"system.hp.current": current});
             }
-            if (this.type === "npc") {
+            if (this.isNpcLike) {
                 const max = this.system.hd.max;
                 let current = isDelta ? this.system.hd.current + value : value;
                 current = Math.min(Math.max(current, 0), max);
@@ -373,6 +378,15 @@ export class GodboundActor extends Actor {
         const e = data.effort || {};
         data.computed.effortAvailable = (Number(e.total) || 0)
             - (Number(e.atWill) || 0) - (Number(e.scene) || 0) - (Number(e.day) || 0);
+        // Те же производные поля, что у НИП: усилие, полосы токена (КЗ и броня).
+        data.computed.effort = {
+            available: data.computed.effortAvailable,
+            spent: (Number(e.total) || 0) - data.computed.effortAvailable,
+            bar: {value: data.computed.effortAvailable, max: Number(e.total) || 0},
+        };
+        if (data.hd && data.hd.current < 0) data.hd.current = 0;
+        data.computed.hp = {bar: {value: data.hd?.current ?? 0, max: data.hd?.max ?? 0}};
+        data.computed.armor = {bar: {value: data.ac, max: data.ac}};
     }
 
     // Standalone Faction actor (own type/token). Mirrors the faction bookkeeping the
@@ -1013,7 +1027,7 @@ export class GodboundActor extends Actor {
                 // targetAc null rather than reading an undefined field - otherwise
                 // `hitNumber <= undefined` renders a bogus miss on every roll.
                 targetAc = firstActor.isPcLike ? firstActor.system.computed?.armor?.ac
-                    : firstActor.type === 'npc' ? firstActor.system.ac
+                    : firstActor.isNpcLike ? firstActor.system.ac
                     : null;
             }
             templateData.data.targetToken = {
@@ -1895,7 +1909,7 @@ export class GodboundActor extends Actor {
                 patch.effort.total = Math.max(0, (this.system.effort?.total || 0) - furyEffort);
                 patch.divineFury = {furyEffort: 0};
             }
-        } else if (this.type === 'npc') {
+        } else if (this.isNpcLike) {
             const max = this.system.hd?.max;
             if (typeof max === 'number') patch.hd = {current: max};
         }

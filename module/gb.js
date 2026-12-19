@@ -706,7 +706,7 @@ Hooks.once("init", async function () {
                         });
                     }
                 }
-            } else if (actor.type === 'npc' && touchedHd) {
+            } else if (actor.isNpcLike && touchedHd) {
                 const dead = (actor.system.hd?.current ?? 1) <= 0;
                 if (actor.statuses.has('dead') !== dead) {
                     await actor.toggleStatusEffect('dead', {active: dead});
@@ -1095,7 +1095,7 @@ async function backfillTokenBars() {
     const actorUpdates = [];
     for (const actor of game.actors) {
         // Only pc/npc populate these derived bar paths.
-        if (actor.type !== 'pc' && actor.type !== 'npc') continue;
+        if (!actor.isPcLike && !actor.isNpcLike) continue;
         const bar1 = actor.prototypeToken?.bar1?.attribute;
         const bar2 = actor.prototypeToken?.bar2?.attribute;
         if (bar1 !== HP_BAR || bar2 !== ARMOR_BAR) {
@@ -1114,7 +1114,7 @@ async function backfillTokenBars() {
         const tokenUpdates = [];
         for (const token of scene.tokens) {
             const tType = token.actor?.type;
-            if (tType && tType !== 'pc' && tType !== 'npc') continue;
+            if (tType && !['pc', 'hero', 'npc', 'godwalker'].includes(tType)) continue;
             const bar1 = token.bar1?.attribute;
             const bar2 = token.bar2?.attribute;
             if (bar1 !== HP_BAR || bar2 !== ARMOR_BAR) {
@@ -1169,6 +1169,17 @@ function gbTokenTooltipHtml(actor) {
         if (Number(sys.effort?.total) > 0) {
             row('Усилие', `${e(sys.computed?.effort?.available ?? 0)} / ${e(sys.effort.total)}`);
         }
+    } else if (actor.type === 'godwalker') {
+        row('КЗ', `${e(sys.hd?.current)} / ${e(sys.hd?.max)}`);
+        row('КБ', e(sys.ac));
+        const sv = sys.computed?.saves;
+        if (sv) row('Спасброски', `Ст ${e(sv.hardiness?.save)}+ · Ук ${e(sv.evasion?.save)}+ · Дух ${e(sv.spirit?.save)}+`);
+        if (sys.move) row('Движение', e(sys.move));
+        row('Действий', e(sys.numActions ?? 1));
+        if (Number(sys.effort?.total) > 0) {
+            row('Усилие', `${e(sys.computed?.effort?.available ?? 0)} / ${e(sys.effort.total)}`);
+        }
+        if (sys.pilot) row('Пилот', e(sys.pilot));
     } else if (actor.type === 'faction') {
         const f = sys.faction || {};
         row('Мощь', e(f.power));
