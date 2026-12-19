@@ -1264,9 +1264,16 @@ export class GodboundActor extends Actor {
         const level = this.system.level || 0;
         // "Меньший противник" is judged by CURRENT HD (КЗ), not maximum — a foe
         // worn down to a low current HD counts as lesser and can be finished off.
-        const hd = target.system.hd?.current ?? 0;
+        // For a Mob (Толпа) the check uses ONE member's HD, not the pooled HD of
+        // the whole crowd: a mob of 1-HD mooks is a lesser foe even if its total
+        // pool is 10+. The current member can't have more than the remaining pool.
+        const totalHd = Number(target.system.hd?.current) || 0;
+        const perMember = Number(target.system.mobHd?.max) || 0;
+        const isMob = isMobCardinality(target.system.cardinality) && perMember > 0;
+        const hd = isMob ? Math.min(perMember, totalHd) : totalHd;
         if (hd > level) {
-            ui.notifications.warn(`Костью Схватки можно бить только меньшего противника — текущее КЗ не выше вашего уровня (КЗ ${hd} > уровень ${level}).`);
+            const what = isMob ? 'КЗ одного члена толпы' : 'КЗ';
+            ui.notifications.warn(`Костью Схватки можно бить только меньшего противника — текущее КЗ не выше вашего уровня (${what} ${hd} > уровень ${level}).`);
             return;
         }
 
