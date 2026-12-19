@@ -337,9 +337,11 @@ Hooks.once("init", async function () {
             // save target succeeds.
             let saveNote = '';
             if (saveType) {
+                // Богоход тоже держит спасброски по видам в computed.saves;
+                // у НИП их нет, и берётся единый system.save.
                 let saveTarget = actor.isPcLike
                     ? actor.system.computed?.saves?.[saveType]?.save
-                    : actor.system.save;
+                    : (actor.system.computed?.saves?.[saveType]?.save ?? actor.system.save);
                 if (typeof saveTarget === 'number') {
                     let saveRoll = new Roll('1d20');
                     await saveRoll.evaluate();

@@ -213,12 +213,30 @@
                                 <a class="quick-heal-btn" data-actor-id="{{actor.id}}" data-tooltip="Вылечить"><i class="fas fa-heart"></i></a>
                             </div>
                         </div>
-                        <div style="display:flex;justify-content: space-between;align-items:flex-start;margin:0;">
-                            <h3>Спасбросок: {{actor.system.save}}</h3>
-                            <div>
-                                <a class="save-roll" data-tooltip="Бросок" data-save="npc"><i class="fas fa-dice-d20"></i></a>
-                            </div>
-                        </div>
+                        <h3 style="margin-bottom:2px;">Спасброски (база {{actor.system.save}})</h3>
+                        <table class="gb-godwalker-saves" style="margin:0 0 6px;">
+                            <thead><tr><td>Вид</td><td>Цель</td><td>Бонус</td><td></td></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td>Стойкость</td>
+                                    <td>{{system.computed.saves.hardiness.save}}+</td>
+                                    <td><input type="text" class="compact" name="system.saves.hardiness.bonus" value="{{system.computed.saves.hardiness.bonus}}" data-dtype="Number" style="width:40px;" /></td>
+                                    <td><a class="save-roll" data-tooltip="Бросок" data-save="hardiness"><i class="fas fa-dice-d20"></i></a></td>
+                                </tr>
+                                <tr>
+                                    <td>Уклонение</td>
+                                    <td>{{system.computed.saves.evasion.save}}+</td>
+                                    <td><input type="text" class="compact" name="system.saves.evasion.bonus" value="{{system.computed.saves.evasion.bonus}}" data-dtype="Number" style="width:40px;" /></td>
+                                    <td><a class="save-roll" data-tooltip="Бросок" data-save="evasion"><i class="fas fa-dice-d20"></i></a></td>
+                                </tr>
+                                <tr>
+                                    <td>Дух</td>
+                                    <td>{{system.computed.saves.spirit.save}}+</td>
+                                    <td><input type="text" class="compact" name="system.saves.spirit.bonus" value="{{system.computed.saves.spirit.bonus}}" data-dtype="Number" style="width:40px;" /></td>
+                                    <td><a class="save-roll" data-tooltip="Бросок" data-save="spirit"><i class="fas fa-dice-d20"></i></a></td>
+                                </tr>
+                            </tbody>
+                        </table>
                         <div style="display:flex;justify-content: space-between;margin:0;">
                             <h3>Действий в раунд: {{system.numActions}}</h3>
                         </div>

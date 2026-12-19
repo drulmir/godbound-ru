@@ -302,27 +302,43 @@ export class GodboundActorSheet extends foundry.appv1.sheets.ActorSheet {
       this.actor.demonstratePower(item);
     });
 
-    // Влияние, вложенное в Чудо: +1 (если есть свободное) и −1.
-    html.find('.miracle-influence-add').click(async ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const item = this.actor.items.get($(ev.currentTarget).parents('.item').data("itemId"));
-      if (!item) return;
-      const free = Number(this.actor.system.computed?.influence?.available) || 0;
-      if (free <= 0) {
-        ui.notifications.warn('Нет свободного Влияния.');
+    // «Задействовано» Влияния = вложенное в Деяния + «Прочее потраченное»
+    // (system.influence.contributed). Правка поля или «−» меняют «Прочее»; если
+    // этого мало, снимается Влияние, вложенное в Деяния (с последнего).
+    const setInfluenceSpent = async (desired) => {
+      const spent = Number(this.actor.system.computed?.influence?.spent) || 0;
+      desired = Math.max(0, Math.floor(Number(desired) || 0));
+      if (desired >= spent) {
+        const other = Number(this.actor.system.influence?.contributed) || 0;
+        await this.actor.update({'system.influence.contributed': other + (desired - spent)});
         return;
       }
-      await item.update({'system.committedInfluence': (Number(item.system.committedInfluence) || 0) + 1});
-    });
-    html.find('.miracle-influence-reduce').click(async ev => {
+      let cut = spent - desired;
+      const other = Number(this.actor.system.influence?.contributed) || 0;
+      const fromOther = Math.min(other, cut);
+      cut -= fromOther;
+      if (fromOther) await this.actor.update({'system.influence.contributed': other - fromOther});
+      const projects = this.actor.items.filter(i => i.type === 'project'
+        && (Number(i.system.committedInfluence) || 0) > 0).reverse();
+      const updates = [];
+      for (const p of projects) {
+        if (cut <= 0) break;
+        const have = Number(p.system.committedInfluence) || 0;
+        const take = Math.min(have, cut);
+        updates.push({_id: p.id, 'system.committedInfluence': have - take});
+        cut -= take;
+      }
+      if (updates.length) await this.actor.updateEmbeddedDocuments('Item', updates);
+    };
+    html.find('.influence-spent-input').change(async ev => {
       ev.preventDefault();
       ev.stopPropagation();
-      const item = this.actor.items.get($(ev.currentTarget).parents('.item').data("itemId"));
-      if (!item) return;
-      const cur = Number(item.system.committedInfluence) || 0;
-      if (cur <= 0) return;
-      await item.update({'system.committedInfluence': cur - 1});
+      await setInfluenceSpent(ev.currentTarget.value);
+    });
+    html.find('.influence-spent-dec').click(async ev => {
+      ev.preventDefault();
+      const spent = Number(this.actor.system.computed?.influence?.spent) || 0;
+      if (spent > 0) await setInfluenceSpent(spent - 1);
     });
 
     html.find('.item-effort-return').click(ev => {

@@ -356,8 +356,20 @@ export class GodboundActor extends Actor {
         };
         data.computed.chassisName = chassis ? chassis.name : '';
         data.computed.engineName = engine ? engine.name : '';
-        // Спасбросок как у НИП: одно число, кнопка на листе идёт через computed.saves.npc.
-        data.computed.saves = {npc: {save: data.save}};
+        // Базовый спасбросок — одно число (от опоры), но броски идут по трём
+        // видам, как у персонажа: Стойкость / Уклонение / Дух, каждый со своим
+        // бонусом (бонус понижает целевое число).
+        const baseSave = Number(data.save) || 0;
+        const sv = (k) => {
+            const bonus = Number(data.saves?.[k]?.bonus) || 0;
+            return {base: baseSave, bonus, save: baseSave - bonus};
+        };
+        data.computed.saves = {
+            npc: {save: baseSave},
+            hardiness: sv('hardiness'),
+            evasion: sv('evasion'),
+            spirit: sv('spirit'),
+        };
         const e = data.effort || {};
         data.computed.effortAvailable = (Number(e.total) || 0)
             - (Number(e.atWill) || 0) - (Number(e.scene) || 0) - (Number(e.day) || 0);
@@ -550,10 +562,6 @@ export class GodboundActor extends Actor {
                 if(i.type === 'project') {
                     data.computed.dominion.spent += i.system.committedDominion;
                     data.computed.influence.spent += i.system.committedInfluence;
-                } else if(i.type === 'divineMiracle') {
-                    // Влияние, вложенное в длящееся Чудо, остаётся задействованным,
-                    // пока его не уменьшат на листе персонажа.
-                    data.computed.influence.spent += Number(i.system.committedInfluence) || 0;
                 } else if(i.type === 'artifact') {
                     data.computed.dominion.spent += i.system.committedDominion;
                 } else if(i.type === 'cult') {

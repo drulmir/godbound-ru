@@ -292,6 +292,11 @@
       "toHitBonus": 0,
       "numActions": 1,
       "save": 7,
+      "saves": {
+        "hardiness": {"bonus": 0},
+        "evasion": {"bonus": 0},
+        "spirit": {"bonus": 0}
+      },
       "move": "",
       "effort": {
         "total": 0,
@@ -477,7 +482,6 @@
       "action": false,
       "day": true,
       "combatPower": false,
-      "committedInfluence": 0,
       "effort": {
         "atWill": 0,
         "scene": 0,
