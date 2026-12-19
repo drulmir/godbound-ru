@@ -550,6 +550,10 @@ export class GodboundActor extends Actor {
                 if(i.type === 'project') {
                     data.computed.dominion.spent += i.system.committedDominion;
                     data.computed.influence.spent += i.system.committedInfluence;
+                } else if(i.type === 'divineMiracle') {
+                    // Влияние, вложенное в длящееся Чудо, остаётся задействованным,
+                    // пока его не уменьшат на листе персонажа.
+                    data.computed.influence.spent += Number(i.system.committedInfluence) || 0;
                 } else if(i.type === 'artifact') {
                     data.computed.dominion.spent += i.system.committedDominion;
                 } else if(i.type === 'cult') {

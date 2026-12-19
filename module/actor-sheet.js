@@ -302,6 +302,29 @@ export class GodboundActorSheet extends foundry.appv1.sheets.ActorSheet {
       this.actor.demonstratePower(item);
     });
 
+    // Влияние, вложенное в Чудо: +1 (если есть свободное) и −1.
+    html.find('.miracle-influence-add').click(async ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const item = this.actor.items.get($(ev.currentTarget).parents('.item').data("itemId"));
+      if (!item) return;
+      const free = Number(this.actor.system.computed?.influence?.available) || 0;
+      if (free <= 0) {
+        ui.notifications.warn('Нет свободного Влияния.');
+        return;
+      }
+      await item.update({'system.committedInfluence': (Number(item.system.committedInfluence) || 0) + 1});
+    });
+    html.find('.miracle-influence-reduce').click(async ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const item = this.actor.items.get($(ev.currentTarget).parents('.item').data("itemId"));
+      if (!item) return;
+      const cur = Number(item.system.committedInfluence) || 0;
+      if (cur <= 0) return;
+      await item.update({'system.committedInfluence': cur - 1});
+    });
+
     html.find('.item-effort-return').click(ev => {
       ev.preventDefault();
       ev.stopPropagation();

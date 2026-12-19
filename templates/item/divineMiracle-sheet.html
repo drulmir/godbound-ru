@@ -29,6 +29,10 @@
                             <input id="effortCost" name="system.effortCost" type="text" value="{{system.effortCost}}" data-dtype="Number"/>
                         </div>
                         <div>
+                            <label for="committedInfluence">Вложено Влияния:</label>
+                            <input id="committedInfluence" name="system.committedInfluence" type="text" value="{{system.committedInfluence}}" data-dtype="Number" data-tooltip="Влияние, задействованное этим Чудом. Учитывается в «Задействовано» Влияния персонажа."/>
+                        </div>
+                        <div>
                             <label></label>
                             <div style="display: flex; align-items: center">
                                 <input type="checkbox" name="system.combatPower" {{checked system.combatPower}} style="margin-left:0" />Бой Power
