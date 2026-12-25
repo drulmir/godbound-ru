@@ -15,7 +15,8 @@
       "xp": 0,
       "hp": {
         "current": 0,
-        "bonus": 0
+        "bonus": 0,
+        "maxBonus": 0
       },
       "attributes": {
         "str": {
@@ -103,7 +104,8 @@
       "hp": {
         "current": 4,
         "bonus": 0,
-        "max": 4
+        "max": 4,
+        "maxBonus": 0
       },
       "attributes": {
         "str": {

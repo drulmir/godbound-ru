@@ -221,9 +221,14 @@ export class GodboundActor extends Actor {
 
         // Clamp current HP into [0, max]. max is derived (computed.hp.max), so a
         // stray sheet edit can't push current above the character's real maximum.
-        const hpCurrent = foundry.utils.getProperty(changed, "system.hp.current");
+        // If the same update also edits the max-HP bonus, clamp against the maximum
+        // it will produce, and pull current down when the bonus shrinks.
+        const newMaxBonus = foundry.utils.getProperty(changed, "system.hp.maxBonus");
+        const editsMaxBonus = this.isPcLike && newMaxBonus !== undefined;
+        const hpCurrent = foundry.utils.getProperty(changed, "system.hp.current")
+            ?? (editsMaxBonus ? this.system.hp.current : undefined);
         if (typeof hpCurrent === "number") {
-            const hpMax = this.system.computed?.hp?.max;
+            const hpMax = editsMaxBonus ? this._maxHp(newMaxBonus) : this.system.computed?.hp?.max;
             let v = Math.max(hpCurrent, 0);
             if (typeof hpMax === "number" && v > hpMax) v = hpMax;
             if (v !== hpCurrent) foundry.utils.setProperty(changed, "system.hp.current", v);
@@ -602,14 +607,7 @@ export class GodboundActor extends Actor {
         data.computed.giftPoints.available = data.giftPoints.total - data.computed.giftPoints.spent;
 
         data.computed.hp = {};
-        // A Godbound's max HP is derived from level and Constitution. A hero's is
-        // a plain stored number (4 + Con mod + talents by the book, min 4) that
-        // the player sets on the sheet by hand.
-        data.computed.hp.max = this.type === 'hero'
-            ? Math.max(1, Number(data.hp.max) || 0)
-            : 8 + data.computed.attributes.con.mod + (
-                (data.level - 1) * (4 + Math.ceil(data.computed.attributes.con.mod / 2))
-            );
+        data.computed.hp.max = this._maxHp(data.hp.maxBonus);
         // Floor current HP at 0 for display (matches the persisted-value floor
         // enforced in applyDamage/_preUpdate) so a stale negative value on an
         // existing actor doesn't show/report as negative either.
@@ -1999,6 +1997,23 @@ export class GodboundActor extends Actor {
                 `</ul>` +
                 `<div class="gb-note">Снова впасть в ярость можно только получив новый уровень.</div></div>`,
         });
+    }
+
+    /**
+     * Maximum HP of a pc/hero with the given max-HP bonus. A Godbound's base is
+     * derived from level and Constitution. A hero's is a plain stored number
+     * (4 + Con mod + talents by the book, min 4) that the player sets by hand.
+     * hp.maxBonus raises the maximum itself - unlike hp.bonus, which is a
+     * separate temporary pool that absorbs damage first.
+     */
+    _maxHp(maxBonus) {
+        const data = this.system;
+        const conMod = data.computed.attributes.con.mod;
+        const base = this.type === 'hero'
+            ? Math.max(1, Number(data.hp.max) || 0)
+            : 8 + conMod + (data.level - 1) * (4 + Math.ceil(conMod / 2));
+        const bonus = Number(maxBonus) || 0;
+        return bonus ? Math.max(1, base + bonus) : base;
     }
 
     async applyDamage(amount, damageType, isMagic) {

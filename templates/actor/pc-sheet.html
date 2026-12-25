@@ -163,6 +163,10 @@
                                     <td colspan="3" style="padding-left:4px;">{{system.hp.bonus}}</td>
                                 </tr>
                                 <tr>
+                                    <td>Бонус к макс. ОЗ</td>
+                                    <td colspan="3" style="padding-left:4px;" data-tooltip="Уже учтён в «Макс. ОЗ». Меняется на вкладке «Бой»">{{system.hp.maxBonus}}</td>
+                                </tr>
+                                <tr>
                                     <td>Макс. ОЗ</td>
                                     <td colspan="3" style="padding-left: 4px;"{{#if isHero}} data-tooltip="Меняется на вкладке «Бой»"{{/if}}>{{system.computed.hp.max}}</td>
                                 </tr>
@@ -733,9 +737,13 @@
                                 <td><input type="text" name="system.hp.bonus" value="{{system.hp.bonus}}" data-dtype="Number" class="compact" /></td>
                             </tr>
                             <tr>
+                                <td>Бонус к макс. ОЗ</td>
+                                <td><input type="text" name="system.hp.maxBonus" value="{{system.hp.maxBonus}}" data-dtype="Number" class="compact" data-tooltip="Прибавляется к максимуму ОЗ (дары, умения). Не тратится при уроне, в отличие от бонусных ОЗ" /></td>
+                            </tr>
+                            <tr>
                                 <td>Макс. ОЗ</td>
                                 {{#if isHero}}
-                                <td><input type="text" name="system.hp.max" value="{{system.hp.max}}" data-dtype="Number" class="compact" data-tooltip="У Героя макс. ОЗ задаётся вручную: 4 + мод. Телосложения + таланты" /></td>
+                                <td><input type="text" name="system.hp.max" value="{{system.hp.max}}" data-dtype="Number" class="compact" data-tooltip="У Героя макс. ОЗ задаётся вручную: 4 + мод. Телосложения + таланты, без «Бонуса к макс. ОЗ»" /></td>
                                 {{else}}
                                 <td style="padding-left:4px;">{{system.computed.hp.max}}</td>
                                 {{/if}}
