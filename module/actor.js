@@ -323,6 +323,13 @@ export class GodboundActor extends Actor {
     _prepareGodwalkerData() {
         const data = this.system;
         data.computed = {};
+        // До 1.0.29 на листе было два поля с именем system.toHitBonus, и Foundry
+        // сохранял их списком ([8, 8]) - с ним бросок атаки падал с ошибкой.
+        // Берём из такого списка число; при следующем сохранении листа оно и запишется.
+        if (typeof data.toHitBonus !== 'number') {
+            const nums = [data.toHitBonus].flat(Infinity).map(Number).filter(Number.isFinite);
+            data.toHitBonus = nums.length ? Math.max(...nums) : 0;
+        }
         let spent = 0;
         const cap = {fire: 0, metal: 0, void: 0, water: 0, wind: 0};
         const used = {fire: 0, metal: 0, void: 0, water: 0, wind: 0};
